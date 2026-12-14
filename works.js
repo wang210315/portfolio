@@ -24,8 +24,8 @@ const films = [
   ["guide-4","节目导视 04 · 告白夏日","练习",26]
 ].map(([id,title,category,seconds,note])=>({id,title,category,seconds,note,src:'media/'+id+'.mp4',poster:'media/'+id+'.webp'}));
 const highlights = {
- id:"showreel",title:"王玺皓 · 作品混剪",category:"SHOWREEL",seconds:20,src:"art/reel.mp4",poster:"media/xuanquan-2.webp",
- note:"《这里是甘肃》《北京·一转眼，三千年》《悬泉一简》《妈把山寄来了》　·　配乐取自《北京的弧度》原创配乐版"
+ id:"showreel",title:"王玺皓 · 学期作品混剪",category:"2026 秋 · 非线性剪辑",seconds:60,src:"art/reel.mp4?v=3a2642c954",poster:"art/reel-fall.webp",
+ note:"本学期 22 部作品选段　·　配乐《月照河西》"
 };
 const photos = [
  ["fresh-06","山野星轨","天际"],
@@ -50,7 +50,8 @@ const photos = [
  ["sunset","落日前的树影","河曲"],
  ["corridor","走廊尽头","途中"]
 ].map(([id,title,category,ratio=3/2])=>({id,title,category,ratio,src:'stills/'+id+'.webp'}));
-// Keep a full HD version on desktop. Avoid downloading both video sources.
+// Deliver only one stream for each playback.
 if (matchMedia('(max-width: 760px), (pointer: coarse)').matches || navigator.connection?.saveData) {
   films.find(f=>f.id==='station-build').src='media/station-mobile.mp4';
+  highlights.src='art/reel-mobile.mp4';
 }

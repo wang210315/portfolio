@@ -137,7 +137,7 @@ dialog[open]{animation:enter .24s ease-out}
 .modalrow h3{font-size:clamp(1.14rem,1.8vw,1.6rem);font-weight:500}
 .modalrow .eyebrow{margin:0 0 4px;font-size:.875rem;letter-spacing:.06em}
 #movie{display:block;background:black;width:100%;aspect-ratio:16/9;max-height:62dvh;border-radius:9px}
-#movie.reel{aspect-ratio:2.23;max-height:70dvh}
+#movie.reel{aspect-ratio:16/9;max-height:68dvh;object-fit:contain}
 #filmNote{color:#b9bbc0;font-size:1rem;line-height:1.6;margin-top:16px}
 .under{margin:20px auto 12px}
 .counter{letter-spacing:.075em;font-size:.9rem;color:#c2c6ce}
