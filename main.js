@@ -41,8 +41,10 @@ for(const d of $$('dialog')){
  d.addEventListener('close',()=>{
    if(d===player){movie.pause();movie.removeAttribute('src');movie.removeAttribute('poster');movie.load()}
    if(d===space){$('.intro').before(model);orbit.setExpanded(false);orbit.reset()}
-   document.body.classList.remove('locked');
-   active=null;
+   // The making-of player can open above the interactive 3D view.
+   active=$('dialog[open]');
+   document.body.classList.toggle('locked',!!active);
+   if(d===player&&orbit)orbit.setPaused(paused);
    watchScroll();
  });
  for(const btn of $$('[data-step]',d))btn.onclick=()=>move(Number(btn.dataset.step));
@@ -66,6 +68,7 @@ function showContent(d){
   movie.src=item.src;
   movie.setAttribute('aria-label',item.title);
   present(d);
+  if(orbit)orbit.setPaused(true);
   movie.play().catch(()=>{});
  }else{
   $('#caption').textContent=item.category+' · '+item.title;
@@ -76,6 +79,8 @@ function showContent(d){
 }
 function play(list,i,d){queue=list;position=i;showContent(d)}
 $('#reel').onclick=()=>play([highlights],0,player);
+const making=films.find(f=>f.id==='station-build');
+for(const button of $$('.making'))button.onclick=()=>play([making],0,player);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')toggleNav(false);
  if(!active||active===space||e.target===movie)return;
@@ -162,7 +167,7 @@ function filters(selector,data,groups){
  select(groups[0]);
  return select;
 }
-const chooseFilms=filters('#films',films,['精选','全部','文旅','剧情','纪实与栏目','练习']);
+const chooseFilms=filters('#films',films,['精选','全部','幕后','文旅','剧情','纪实与栏目','练习']);
 filters('#photos',photos,['全部','天际','城市','香港','河曲','途中']);
 $('#more').lastChild.textContent='查看全部 '+films.length+' 部作品';
 $('#more').onclick=()=>{
@@ -210,7 +215,7 @@ window.addEventListener('resize',()=>{paintSky();watchScroll();if(innerWidth>760
 const model=$('#model');
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,orbit;
 function motionState(){
- orbit.setPaused(paused);
+ orbit.setPaused(paused||player.open);
  for(const b of $$('.motion')){
   b.title=paused?'继续旋转':'暂停旋转';
   b.setAttribute('aria-label',b.title);

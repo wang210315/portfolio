@@ -39,7 +39,7 @@ nav a[aria-current]::after{content:"";position:absolute;bottom:2px;width:18px;he
 .sky:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 66% 38%,rgba(18,41,69,.27),transparent 65%),linear-gradient(90deg,rgba(0,3,8,.45),transparent 54%);mix-blend-mode:screen}
 .stars{z-index:-3;mask-image:linear-gradient(#000 45%,transparent 80%)}
 .scene:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;background:linear-gradient(180deg,transparent 67%,rgba(3,5,8,.18) 80%,rgba(3,5,8,.84) 99%,#070809 100%)}
-.framing{position:absolute;visibility:hidden;width:65%;height:88%;top:2.5%;right:-1.7%}
+.framing{position:absolute;visibility:hidden;width:65%;height:88%;top:6%;right:-1%}
 #model{position:absolute;inset:0;z-index:0;cursor:grab;touch-action:pan-y pinch-zoom}
 #model:active{cursor:grabbing}
 #model canvas{display:block}
@@ -59,6 +59,7 @@ h1{font-size:clamp(5.6rem,min(8.2vw,14vh),10rem);line-height:1.13;font-weight:70
 .orbital,.spacebar>div{gap:12px}
 .orbital .pill svg{width:18px}
 .motion svg{width:16px}
+.orbital .making svg,.spacebar .making svg{width:14px;height:14px}
 .scene{position:absolute;inset:0;isolation:isolate;background:black;overflow:hidden}
 .framing{pointer-events:none}
 .arrival,.sunlight{position:absolute;inset:0;opacity:0;pointer-events:none}
@@ -81,11 +82,11 @@ h1{font-size:clamp(5.6rem,min(8.2vw,14vh),10rem);line-height:1.13;font-weight:70
 @media(max-aspect-ratio:1/1) and (max-width:1100px){
  #home.travel{--run:190svh}
  #home.travel .sky{transform-origin:46% 51%}
- .sunlight{transform:translate(-7%,-8%);background:radial-gradient(circle,#fffdf3 0%,rgba(255,206,136,.67) 17%,transparent 56%)}
+ .sunlight{background:radial-gradient(circle at 43% 42%,#fffdf3 0%,rgba(255,206,136,.67) 15%,transparent 49%)}
  .arrival img{object-position:70% 50%}
 }
-.hero.fallback .sky{background-image:url("art/cover.png");background-size:cover;background-position:64% center}
-.hero.fallback #model,.hero.fallback .orbital{display:none}
+.hero.fallback .framing{visibility:visible;background:url("art/station.webp") no-repeat center / contain}
+.hero.fallback #model,.hero.fallback #view3d,.hero.fallback .motion{display:none}
 @keyframes enter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .chapter{padding:clamp(75px,8vw,145px) 0}
 .chapter+.chapter{border-top:1px solid #242527}
@@ -117,7 +118,7 @@ h2{font-size:clamp(2.1rem,3.6vw,4rem);font-weight:600;letter-spacing:.01em;line-
 }
 .picture{position:absolute;inset:0;display:flex;align-items:flex-end;padding:20px;background:linear-gradient(transparent 45%,rgba(0,0,0,.73));opacity:0;transition:opacity .35s}
 #about{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:8%}
-#about img{border-radius:18px;height:100%;max-height:640px;min-height:440px;object-position:40% 54%}
+#about img{border-radius:18px;height:auto;aspect-ratio:5/4;max-height:640px;min-height:420px;object-position:65% 36%}
 .bio>p:not(.eyebrow){font-size:clamp(1rem,1.16vw,1.28rem);color:#b9bdc3;line-height:1.9;margin-top:1.3em;max-width:36em}
 #contact{margin-top:35px}
 #contact h3{font-size:1rem;color:var(--soft);font-weight:400}
@@ -189,7 +190,7 @@ dialog[open]{animation:enter .24s ease-out}
  .filters{gap:2px}
  .filters button{padding:8px 13px;font-size:.875rem}
  #about{grid-template-columns:1fr;gap:32px}
- #about img{min-height:0;max-height:55vw}
+ #about img{min-height:0;max-height:none;aspect-ratio:4/3}
  footer .brand{display:none}
  .spacebar{flex-direction:column}
  .spacebar p{font-size:.875rem}
@@ -200,7 +201,7 @@ dialog[open]{animation:enter .24s ease-out}
  .hero{min-height:680px}
  .hero .sky{background-size:auto 77%;background-position:70% 0}
  .scene:after{background:linear-gradient(180deg,transparent 46%,rgba(1,3,7,.55) 59%,#030508 77%,#070809)}
- .hero .framing{width:106%;height:52%;right:-3%;top:4.4%}
+ .hero .framing{width:101%;height:47%;right:0;top:8.4%}
  .intro{align-items:flex-start;justify-content:center;text-align:center;padding-top:max(57svh,386px)}
  .name{margin:0}
  h1{font-size:clamp(3.4rem,min(14.2vw,8.3svh),6.6rem);letter-spacing:.07em;line-height:1.08;margin-left:.06em}
@@ -214,9 +215,17 @@ dialog[open]{animation:enter .24s ease-out}
  .orbital .pill,.orbital .round{height:40px;font-size:.8375rem}
  .orbital .pill{padding:0 14px;gap:7px}
  .orbital .round{width:40px}
- .hero.fallback .sky{background-size:auto 60%;background-position:91% 8%}
+ .spacebar>div{gap:9px}
+ .spacebar .pill{padding:0 15px;font-size:.86rem;gap:7px}
+ .spacebar>div button{height:42px}
 }
 @media(max-width:580px){
+ .orbital,.spacebar>div{gap:8px}
+ .down span{display:none}
+ .down{width:30px;justify-content:flex-start}
+ .down svg{width:17px}
+ .orbital .pill,.spacebar .pill{gap:6px;padding-inline:13px}
+ .orbital .making svg,.spacebar .making svg{width:12px;height:12px}
  #grid{grid-template-columns:1fr;gap:30px}
  .tile .frame{border-radius:11px}
  .tile b{margin:13px 0 4px}
@@ -226,10 +235,27 @@ dialog[open]{animation:enter .24s ease-out}
  .heading{margin-bottom:23px;gap:18px}
  .filters{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
  .filters button{white-space:nowrap;padding:8px 10px}
+ #films .filters{flex-wrap:wrap;overflow:visible;row-gap:6px}
+ #films .filters button{padding-inline:clamp(4px,calc((88vw - 255px) / 14),10px);font-size:.8125rem}
  .more{margin-top:30px;height:44px}
 }
+@media(max-width:365px){
+ #films .filters button{padding-inline:11px}
+ .orbital,.spacebar>div{gap:6px}
+ .orbital .pill,.spacebar .pill{font-size:.8rem;padding-inline:10px}
+ .orbital .pill svg,.spacebar .pill svg{width:15px}
+ .orbital .making svg,.spacebar .making svg{width:11px}
+ .down{width:22px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .intro{padding-top:53svh}
+ .name .bright{margin-top:15px;height:44px}
+ .hero .framing{top:10%;height:43%}
+ h1{font-size:clamp(40px,8svh,50px)}
+}
 @media(max-height:620px) and (orientation:landscape){
- .hero{min-height:420px}
+ .hero{min-height:330px}
+ .hero .framing{height:76%;top:12%}
  .bright{margin-top:20px;height:44px;font-size:.94rem}
  h1{font-size:13.5svh}
  .occupation{font-size:1.05rem;margin-top:10px}
@@ -238,6 +264,21 @@ dialog[open]{animation:enter .24s ease-out}
  .orbital .pill,.orbital .round{height:38px}
  .orbital .round{width:38px}
  #movie{max-height:60dvh}
+}
+@media(max-height:420px) and (orientation:landscape){
+ .hero .framing{height:69%;top:16%}
+ .dock{bottom:9px}
+ .spacebar{flex-direction:row}
+ .spacebar p{font-size:.8rem}
+ .spacebar>div{gap:7px}
+ .spacebar .pill{padding-inline:12px;gap:6px;font-size:.82rem}
+ .spacebar>div button{height:38px}
+ .spacebar .round{width:38px}
+ .spacebar{bottom:3%}
+}
+@media(max-width:580px) and (orientation:landscape){
+ .spacebar p{display:none}
+ .spacebar{justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}

@@ -11,16 +11,16 @@
 <meta property="og:title" content="王玺皓 · 影像作品集">
 <meta property="og:description" content="从河曲的黄河岸边到香港街头，从大漠月色到山野星轨。这里收录了我的短片、摄影与影像练习。">
 <meta property="og:url" content="https://wang210315.github.io/portfolio/">
-<meta property="og:image" content="https://wang210315.github.io/portfolio/art/share.jpg">
+<meta property="og:image" content="https://wang210315.github.io/portfolio/art/share.jpg?v=43a5edba22">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="空间站掠过地球日出，王玺皓影像作品集首页">
 <link rel="icon" href="art/mark.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="art/earth.png">
-<link rel="stylesheet" href="style.css">
-<script defer src="orbit/orbit.js"></script>
-<script defer src="works.js"></script>
-<script defer src="main.js"></script>
+<link rel="stylesheet" href="style.css?v=82ab84e842">
+<script defer src="orbit/orbit.js?v=5181cde314"></script>
+<script defer src="works.js?v=021e0575db"></script>
+<script defer src="main.js?v=5b3c446eb8"></script>
 </head>
 <body>
 <svg width="0" height="0" class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -69,8 +69,9 @@
    </div>
   </div>
   <div class="wrap dock">
-    <a href="#films" class="down"><svg><use href="#mouse"/></svg>向下探索</a>
+    <a href="#films" class="down" aria-label="向下探索影像作品"><svg><use href="#mouse"/></svg><span>向下探索</span></a>
     <div class="orbital">
+      <button class="pill glass making" aria-label="播放空间站建模过程，1 分 24 秒" aria-haspopup="dialog"><svg><use href="#play"/></svg>建模过程</button>
       <button id="view3d" class="pill glass" aria-haspopup="dialog"><svg><use href="#box"/></svg>探索空间站</button>
       <button class="round glass motion" title="暂停旋转" aria-label="暂停旋转"><svg><use href="#pause"/></svg></button>
     </div>
@@ -95,7 +96,7 @@
   <div id="gallery"></div>
  </section>
  <section id="about" class="wrap chapter">
-  <img src="stills/camera.webp" loading="lazy" alt="《黄河九曲》拍摄现场，翻转屏里正在进行的采访">
+  <img src="stills/wang-xihao.webp" width="1920" height="1440" loading="lazy" decoding="async" alt="王玺皓在海港窗前的照片">
   <div class="bio">
    <p class="eyebrow">About me</p>
    <h2>我是王玺皓。</h2>
@@ -127,11 +128,11 @@
  <div class="sky"></div>
  <div class="modalrow"><h3>轨道空间站</h3><button class="round glass exit" aria-label="退出空间站" autofocus><svg><use href="#close"/></svg></button></div>
  <div class="spacebar"><p>拖动旋转 · 滚轮或双指缩放</p>
- <div><button class="round glass motion" title="暂停旋转" aria-label="暂停旋转"><svg><use href="#pause"/></svg></button>
+ <div><button class="pill glass making" aria-label="播放空间站建模过程，1 分 24 秒" aria-haspopup="dialog"><svg><use href="#play"/></svg>建模过程</button>
+ <button class="round glass motion" title="暂停旋转" aria-label="暂停旋转"><svg><use href="#pause"/></svg></button>
  <button class="pill glass" id="reset"><svg><use href="#reset-icon"/></svg>重置视角</button></div>
  </div>
 </dialog>
 <noscript>请开启 JavaScript 以浏览作品集和三维空间站。</noscript>
 </body>
 </html>
-

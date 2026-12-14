@@ -2,6 +2,7 @@
 const films = [
   ["gansu","这里是甘肃","文旅",80,"从戈壁玛瑙到月牙泉，80 秒穿过甘肃。"],
   ["xuanquan-2","悬泉一简 · 剧情版","剧情",274,"一枚汉简把今天的考古现场与月夜里的大漠连在一起。"],
+  ["station-build","空间站建模过程","幕后",84,"从中央舱开始，四根桁架向外延伸。双环合拢，支索绷紧，空间站在地球上空亮起灯光。"],
   ["beijing","北京·一转眼，三千年","文旅",24,"城门、拱桥、车轮。一道弧线穿过北京的三千年。"],
   ["river","黄河九曲","纪实与栏目",418,"山西河曲跟拍纪实。导演、摄影、剪辑与包装｜王玺皓"],
   ["gannan","妈把山寄来了","剧情",160,"一张折起来的纸，展开成了甘南的群山。"],
@@ -49,3 +50,7 @@ const photos = [
  ["sunset","落日前的树影","河曲"],
  ["corridor","走廊尽头","途中"]
 ].map(([id,title,category,ratio=3/2])=>({id,title,category,ratio,src:'stills/'+id+'.webp'}));
+// Keep a full HD version on desktop. Avoid downloading both video sources.
+if (matchMedia('(max-width: 760px), (pointer: coarse)').matches || navigator.connection?.saveData) {
+  films.find(f=>f.id==='station-build').src='media/station-mobile.mp4';
+}
