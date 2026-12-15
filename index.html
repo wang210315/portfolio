@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030405">
-<meta name="description" content="王玺皓 · 影像创作者。用一分钟回顾本学期的 22 部作品，浏览摄影作品和空间站建模过程。">
+<meta name="description" content="王玺皓 · 影像创作者。观看《天枢Ⅱ》建模装配、电影演示与完整版，浏览学期作品混剪和摄影作品。">
 <title>王玺皓 · 影像创作者</title>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:title" content="王玺皓 · 影像作品集">
-<meta property="og:description" content="王玺皓 · 影像创作者。用一分钟回顾本学期的 22 部作品，浏览摄影作品和空间站建模过程。">
+<meta property="og:description" content="王玺皓 · 影像创作者。观看《天枢Ⅱ》建模装配、电影演示与完整版，浏览学期作品混剪和摄影作品。">
 <meta property="og:url" content="https://wang210315.github.io/portfolio/">
 <meta property="og:image" content="https://wang210315.github.io/portfolio/art/share.jpg?v=6bb71d8426">
 <meta property="og:image:width" content="1200">
@@ -17,10 +17,10 @@
 <meta property="og:image:alt" content="空间站掠过地球日出，王玺皓影像作品集首页">
 <link rel="icon" href="art/mark.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="art/earth.png">
-<link rel="stylesheet" href="style.css?v=5c099b6960">
+<link rel="stylesheet" href="style.css?v=c7e29e3342">
 <script async id="orbit-loader" src="orbit/orbit.js?v=438f1a02ed"></script>
-<script defer src="works.js?v=b56c92730a"></script>
-<script defer src="main.js?v=aa032a0e68"></script>
+<script defer src="works.js?v=4b2f702b18"></script>
+<script defer src="main.js?v=a485c8296f"></script>
 </head>
 <body>
 <svg width="0" height="0" class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -71,7 +71,7 @@
   <div class="wrap dock">
     <a href="#films" class="down" aria-label="向下探索影像作品"><svg><use href="#mouse"/></svg><span>向下探索</span></a>
     <div class="orbital">
-      <button class="pill glass making" aria-label="播放初代空间站建模过程，1 分 24 秒" aria-haspopup="dialog"><svg><use href="#play"/></svg>初版建模</button>
+      <button class="pill glass making" aria-label="播放天枢Ⅱ完整版，1 分 40 秒" aria-haspopup="dialog"><svg><use href="#play"/></svg>天枢Ⅱ短片</button>
       <button id="view3d" class="pill glass" aria-haspopup="dialog"><svg><use href="#box"/></svg>探索空间站</button>
       <button class="round glass motion" title="暂停旋转" aria-label="暂停旋转"><svg><use href="#pause"/></svg></button>
     </div>
@@ -81,7 +81,7 @@
   </div>
  </section>
  <section id="films" class="wrap chapter">
-  <div class="heading">
+  <div class="heading" id="tianshu">
    <div><p class="eyebrow">Motion pictures</p><h2>影像作品</h2></div>
    <div class="filters" role="group" aria-label="按类别查看影片"></div>
   </div>
@@ -117,6 +117,7 @@
   <button class="round glass exit" aria-label="关闭播放器" autofocus><svg><use href="#close"/></svg></button></div>
  <video playsinline webkit-playsinline x5-playsinline controls preload="none" id="movie"></video>
  <div id="playback" hidden><span id="statusMsg" role="status"></span><button id="retry">重新播放</button><a id="direct" target="_blank" rel="noopener noreferrer">打开视频 ↗</a></div>
+ <div id="versions" hidden role="group" aria-label="选择天枢Ⅱ影片"></div>
  <p id="filmNote"></p>
  <div class="under"><button class="pill next" data-step="-1">上一部</button><span class="counter"></span><button class="pill next" data-step="1">下一部</button></div>
 </dialog>
@@ -129,7 +130,7 @@
  <div class="sky"></div>
  <div class="modalrow"><h3>天枢 · 轨道空间站</h3><button class="round glass exit" aria-label="退出空间站" autofocus><svg><use href="#close"/></svg></button></div>
  <div class="spacebar"><p>拖动旋转 · 滚轮或双指缩放</p>
- <div><button class="pill glass making" aria-label="播放初代空间站建模过程，1 分 24 秒" aria-haspopup="dialog"><svg><use href="#play"/></svg>初版建模</button>
+ <div><button class="pill glass making" aria-label="播放天枢Ⅱ完整版，1 分 40 秒" aria-haspopup="dialog"><svg><use href="#play"/></svg>天枢Ⅱ短片</button>
  <button class="round glass motion" title="暂停旋转" aria-label="暂停旋转"><svg><use href="#pause"/></svg></button>
  <button class="pill glass" id="reset"><svg><use href="#reset-icon"/></svg>重置视角</button></div>
  </div>

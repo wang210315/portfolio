@@ -1,11 +1,14 @@
 // 影片按默认放映顺序排序。文件名对应 media 目录下的 MP4 和 WebP 封面。
 const films = [
+  ["tianshu-full","天枢Ⅱ · 从建模到入轨","空间站",100,"从第一道圆弧到地球上空，完整观看装配与入轨。","完整版"],
   ["gansu","这里是甘肃","文旅",80,"从戈壁玛瑙到月牙泉，80 秒穿过甘肃。"],
   ["xuanquan-2","悬泉一简 · 剧情版","剧情",274,"一枚汉简把今天的考古现场与月夜里的大漠连在一起。"],
-  ["station-build","初代空间站建模过程","幕后",84,"从中央舱搭建到双环合拢，回看第一版空间站的制作过程。"],
   ["beijing","北京·一转眼，三千年","文旅",24,"城门、拱桥、车轮。一道弧线穿过北京的三千年。"],
   ["river","黄河九曲","纪实与栏目",418,"山西河曲跟拍纪实。导演、摄影、剪辑与包装｜王玺皓"],
   ["gannan","妈把山寄来了","剧情",160,"一张折起来的纸，展开成了甘南的群山。"],
+  ["tianshu-build","天枢Ⅱ · 建模装配","空间站",60,"从中轴伸出六组辐臂，再逐段合拢环形舱。","建模装配"],
+  ["tianshu-film","天枢Ⅱ · 电影演示","空间站",40,"掠过舷窗，穿过旋转环，在地球的晨光里回望天枢。","电影演示"],
+  ["station-build","初代空间站建模过程","空间站",84,"从中央舱搭建到双环合拢，回看第一版空间站的制作过程。"],
   ["books","洮河书声","纪实与栏目",431,"第一期《发掘新闻》　新闻为什么要讲“客观”？"],
   ["arc","北京的弧度 · 原创配乐版","文旅",20,"将北京的建筑与纹样，剪进同一条弧线。"],
   ["arc-shanhe","北京的弧度 · 山河版","文旅",20,"同一组北京意象，换一种声音。"],
@@ -22,7 +25,7 @@ const films = [
   ["guide-2","节目导视 02 · 四九城","练习",12,"一条中轴线的七百年　·　无声作品"],
   ["guide-3","节目导视 03 · 稍后","练习",5],
   ["guide-4","节目导视 04 · 告白夏日","练习",26]
-].map(([id,title,category,seconds,note])=>({id,title,category,seconds,note,src:'media/'+id+'.mp4',poster:'media/'+id+'.webp'}));
+].map(([id,title,category,seconds,note,edition])=>({id,title,category,seconds,note,edition,src:'media/'+id+'.mp4',poster:'media/'+id+'.webp'}));
 const highlights = {
  id:"showreel",title:"王玺皓 · 学期作品混剪",category:"2026 秋 · 非线性剪辑",seconds:60,src:"art/reel.mp4?v=3a2642c954",poster:"art/reel-fall.webp",
  note:"本学期 22 部作品选段　·　配乐《月照河西》"
@@ -55,6 +58,7 @@ const photos = [
 const videoRoot = '';
 const compactVideo = matchMedia('(max-width:760px), (pointer:coarse)').matches || (navigator.connection && navigator.connection.saveData);
 for(const film of [...films,highlights]){
+  if(film.edition)film.alternate='https://wangxihao-film.pages.dev/'+film.src;
   const mobile = film===highlights?'art/reel-mobile.mp4':film.id==='station-build'?'media/station-mobile.mp4':'';
   if(mobile)film.lite=videoRoot+mobile;
   film.src=compactVideo && film.lite ? film.lite : videoRoot+film.src;

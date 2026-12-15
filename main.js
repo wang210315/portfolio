@@ -47,7 +47,10 @@ function watchPlayback(){
  slowTimer=setTimeout(()=>{
   slowTimer=0;
   if(player.open&&!movie.ended&&movie.readyState<3){
-   message('视频缓冲较慢，可以重试或单独打开。');
+   const film=queue[position];
+   if(film.alternate && movie.src!==new URL(film.alternate,document.baseURI).href)
+    message('视频缓冲较慢，可切换线路继续播放。','切换线路');
+   else message('视频缓冲较慢，可以重试或单独打开。');
   }
  },7000);
 }
@@ -70,7 +73,9 @@ function tryPlay(){
 }
 function loadMovie(item,src=item.src){
  direct.href=src;
+ const resume=item.alternate && src===item.alternate && Number.isFinite(movie.currentTime) ? movie.currentTime : 0;
  movie.src=src;
+ movie.onloadedmetadata=resume>0 ? ()=>{movie.currentTime=resume} : null;
  tryPlay();
 }
 movie.addEventListener('playing',clearMessage);
@@ -84,10 +89,15 @@ movie.addEventListener('error',()=>{
    loadMovie(item,item.lite);
    return;
  }
+ if(item.alternate && movie.src!==new URL(item.alternate,document.baseURI).href){
+   loadMovie(item,item.alternate);
+   return;
+ }
  message('视频暂时无法加载，请检查网络后重试。');
 });
 retry.onclick=()=>{
- if(movie.paused&&!movie.error)tryPlay();
+ if(retry.textContent==='切换线路')loadMovie(queue[position],queue[position].alternate);
+ else if(movie.paused&&!movie.error)tryPlay();
  else loadMovie(queue[position],movie.src);
 };
 
@@ -149,6 +159,9 @@ function showContent(d){
   $('#filmNote').textContent=item.note||'';
   $('#filmNote').hidden=!item.note;
   movie.classList.toggle('reel',item===highlights);
+  choices.hidden=!item.edition;
+  movie.classList.toggle('scope',!!item.edition);
+  for(const b of choices.children)b.setAttribute('aria-pressed',String(b.dataset.id===item.id));
   movie.poster=item.poster;
   movie.setAttribute('aria-label',item.title);
   present(d);
@@ -163,8 +176,26 @@ function showContent(d){
 }
 function play(list,i,d){queue=list;position=i;showContent(d)}
 $('#reel').onclick=()=>play([highlights],0,player);
-const making=films.find(f=>f.id==='station-build');
-for(const button of $$('.making'))button.onclick=()=>play([making],0,player);
+const editions=['tianshu-build','tianshu-film','tianshu-full'].map(id=>films.find(f=>f.id===id));
+const choices=$('#versions');
+for(const item of editions){
+ const b=document.createElement('button');
+ b.dataset.id=item.id;
+ b.textContent=item.edition;
+ const length=document.createElement('span');
+ length.textContent=formatTime(item.seconds);
+ b.append(length);
+ b.onclick=()=>{
+  if(queue[position]===item)return;
+  // Keep next/previous in the user's current category.
+  const next=queue.indexOf(item);
+  if(next!==-1)position=next;
+  else{queue=queue.slice();queue[position]=item}
+  showContent(player);
+ };
+ choices.append(b);
+}
+for(const button of $$('.making'))button.onclick=()=>play([editions[2]],0,player);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
   toggleNav(false);
@@ -226,9 +257,10 @@ function render(list,video){
   b.innerHTML='<span class="frame"><img loading="lazy" decoding="async" alt="">'+overlay+'</span>';
   $('img',b).src=video?item.poster:'stills/thumb/'+item.id+'.webp';
   if(video){
+   b.dataset.id=item.id;
    const title=document.createElement('b'),label=document.createElement('small');
    title.textContent=item.title;
-   label.textContent=item.category;
+   label.textContent=item.edition==='完整版'?'空间站 · 完整版':item.category;
    b.append(title,label);
   }else{
    b.style.setProperty('--ratio',item.ratio);
@@ -254,15 +286,28 @@ function filters(selector,data,groups){
   const b=document.createElement('button');
   b.textContent=name;
   b.dataset.group=name;
-  b.onclick=()=>select(name);
+  b.onclick=()=>{
+   select(name);
+   if(video&&(name==='空间站'||location.hash==='#tianshu')&&location.protocol!=='file:'){
+    try{history.replaceState(null,'',name==='空间站'?'#tianshu':'#films')}catch{}
+   }
+  };
   holder.append(b);
  }
  select(groups[0]);
  return select;
 }
-const chooseFilms=filters('#films',films,['精选','全部','幕后','文旅','剧情','纪实与栏目','练习']);
+const chooseFilms=filters('#films',films,['精选','空间站','全部','文旅','剧情','纪实与栏目','练习']);
+function stationRoute(){
+ if(location.hash==='#tianshu'){
+  chooseFilms('空间站');
+  $('#tianshu').scrollIntoView({block:'start',behavior:'instant'});
+ }
+}
+stationRoute();
+window.addEventListener('hashchange',stationRoute);
 filters('#photos',photos,['全部','天际','城市','香港','河曲','途中']);
-$('#more').lastChild.textContent='查看全部 '+films.length+' 部作品';
+$('#more').lastChild.textContent='查看全部 '+films.length+' 支视频';
 $('#more').onclick=()=>{
  chooseFilms('全部');
  const start=$$('#grid .tile')[6];
