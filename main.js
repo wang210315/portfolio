@@ -17,7 +17,8 @@ const watchScroll=()=>{
  updateTravel();
  bar.classList.toggle('floating',scrollY>28);
  const atEnd=window.innerHeight+scrollY>=document.documentElement.scrollHeight-3;
- const current=atEnd?3:Math.max(0,sections.findLastIndex(s=>s.getBoundingClientRect().top<innerHeight*.34));
+ let current=sections.length-1;
+ if(!atEnd)while(current>0&&sections[current].getBoundingClientRect().top>=innerHeight*.34)current--;
  nav.forEach((link,i)=>i===current?link.setAttribute('aria-current','location'):link.removeAttribute('aria-current'));
 };
 window.addEventListener('scroll',watchScroll,{passive:true});
@@ -25,21 +26,105 @@ window.addEventListener('scroll',watchScroll,{passive:true});
 const player=$('#player'), viewer=$('#viewer'), space=$('#space');
 const movie=$('#movie'),photo=$('#photo');
 let active=null,queue=[],position=0;
+const model=$('#model'),heroPanel=$('.hero');
+let orbit=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const playback=$('#playback'), statusMsg=$('#statusMsg'), retry=$('#retry'), direct=$('#direct');
+let slowTimer=0,playAttempt=0;
+function clearMessage(){
+ clearTimeout(slowTimer);
+ slowTimer=0;
+ playback.hidden=true;
+}
+function message(text,action='重新加载'){
+ clearTimeout(slowTimer);
+ slowTimer=0;
+ statusMsg.textContent=text;
+ retry.textContent=action;
+ playback.hidden=false;
+}
+function watchPlayback(){
+ if(!player.open||slowTimer||!playback.hidden)return;
+ slowTimer=setTimeout(()=>{
+  slowTimer=0;
+  if(player.open&&!movie.ended&&movie.readyState<3){
+   message('视频缓冲较慢，可以重试或单独打开。');
+  }
+ },7000);
+}
+function tryPlay(){
+ const attempt=++playAttempt;
+ clearMessage();
+ watchPlayback();
+ const rejected=error=>{
+  if(attempt!==playAttempt||!player.open||error.name==='AbortError')return;
+  if(error.name==='NotAllowedError'){
+   message('浏览器已暂停播放，请轻点播放按钮。','点击播放');
+  }else if(!movie.error){
+   message('浏览器暂时无法播放这段视频。');
+  }
+ };
+ try{
+  const promise=movie.play();
+  if(promise&&typeof promise.catch==='function')promise.catch(rejected);
+ }catch(error){rejected(error)}
+}
+function loadMovie(item,src=item.src){
+ direct.href=src;
+ movie.src=src;
+ tryPlay();
+}
+movie.addEventListener('playing',clearMessage);
+movie.addEventListener('ended',clearMessage);
+movie.addEventListener('waiting',watchPlayback);
+movie.addEventListener('stalled',watchPlayback);
+movie.addEventListener('error',()=>{
+ if(!player.open||!movie.hasAttribute('src')||!movie.error)return;
+ const item=queue[position];
+ if(item.lite && movie.src!==new URL(item.lite,document.baseURI).href){
+   loadMovie(item,item.lite);
+   return;
+ }
+ message('视频暂时无法加载，请检查网络后重试。');
+});
+retry.onclick=()=>{
+ if(movie.paused&&!movie.error)tryPlay();
+ else loadMovie(queue[position],movie.src);
+};
+
+// Keep inline video controls usable in webviews without native modal dialogs.
 function present(d){
  if(d.open)return;
+ if(typeof d.showModal==='function'&&typeof d.close==='function'){
+  d.showModal();
+ }else{
+  d.returnFocus=document.activeElement;
+  d.classList.add('legacy');
+  d.setAttribute('role','dialog');
+  d.setAttribute('aria-modal','true');
+  d.setAttribute('open','');
+  d.open=true;
+  $('.exit',d).focus();
+ }
  active=d;
  document.body.classList.add('locked');
- d.showModal();
+}
+function dismiss(d){
+ if(!d.classList.contains('legacy'))return d.close();
+ d.open=false;
+ d.removeAttribute('open');
+ if(d.returnFocus)d.returnFocus.focus();
+ d.dispatchEvent(new Event('close'));
 }
 for(const d of $$('dialog')){
- $('.exit',d).onclick=()=>d.close();
+ $('.exit',d).onclick=()=>dismiss(d);
  d.addEventListener('click',e=>{
    if(e.target!==d||d===space)return;
    const r=d.getBoundingClientRect();
-   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss(d);
  });
  d.addEventListener('close',()=>{
-   if(d===player){movie.pause();movie.removeAttribute('src');movie.removeAttribute('poster');movie.load()}
+   if(d.open)return;
+   if(d===player){playAttempt++;clearMessage();movie.pause();movie.removeAttribute('src');movie.removeAttribute('poster');movie.load()}
    if(d===space){$('.intro').before(model);orbit.setExpanded(false);orbit.reset()}
    // The making-of player can open above the interactive 3D view.
    active=$('dialog[open]');
@@ -65,11 +150,10 @@ function showContent(d){
   $('#filmNote').hidden=!item.note;
   movie.classList.toggle('reel',item===highlights);
   movie.poster=item.poster;
-  movie.src=item.src;
   movie.setAttribute('aria-label',item.title);
   present(d);
   if(orbit)orbit.setPaused(true);
-  movie.play().catch(()=>{});
+  loadMovie(item);
  }else{
   $('#caption').textContent=item.category+' · '+item.title;
   photo.alt=item.title;
@@ -82,7 +166,11 @@ $('#reel').onclick=()=>play([highlights],0,player);
 const making=films.find(f=>f.id==='station-build');
 for(const button of $$('.making'))button.onclick=()=>play([making],0,player);
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape')toggleNav(false);
+ if(e.key==='Escape'){
+  toggleNav(false);
+  if(active&&active.classList.contains('legacy'))dismiss(active);
+  return;
+ }
  if(!active||active===space||e.target===movie)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
   e.preventDefault();move(e.key==='ArrowRight'?1:-1);
@@ -117,12 +205,17 @@ function layoutPictures(){
    i+=size;
   }
  }
- gallery.replaceChildren(rows);
+ gallery.textContent='';
+ gallery.appendChild(rows);
 }
-compactGallery.addEventListener('change',layoutPictures);
+function onMediaChange(query,handler){
+ if(query.addEventListener)query.addEventListener('change',handler);
+ else query.addListener(handler);
+}
+onMediaChange(compactGallery,layoutPictures);
 function render(list,video){
  const grid=$(video?'#grid':'#gallery');
- grid.replaceChildren();
+ grid.textContent='';
  list.forEach((item,i)=>{
   const b=document.createElement('button');
   b.className='tile';
@@ -200,6 +293,7 @@ function paintSky(){
  const ratio=Math.min(2,devicePixelRatio||1),w=starfield.clientWidth,h=starfield.clientHeight;
  starfield.width=ratio*w;starfield.height=ratio*h;
  const ctx=starfield.getContext('2d');
+ if(!ctx)return;
  ctx.scale(ratio,ratio);
  let seed=326;
  const next=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -212,8 +306,6 @@ function paintSky(){
 }
 paintSky();
 window.addEventListener('resize',()=>{paintSky();watchScroll();if(innerWidth>760)toggleNav(false)});
-const model=$('#model');
-let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,orbit;
 function motionState(){
  orbit.setPaused(paused||player.open);
  for(const b of $$('.motion')){
@@ -222,8 +314,11 @@ function motionState(){
   b.innerHTML=icon(paused?'play':'pause');
  }
 }
-function fallback(){ $('.hero').classList.add('fallback') }
-try{
+function fallback(){
+ heroPanel.classList.remove('model-pending');
+ heroPanel.classList.add('fallback');
+}
+function activateModel(){
  orbit=window.createOrbit(model,{transparent:true,hero:true});
  motionState();
  for(const b of $$('.motion'))b.onclick=()=>{paused=!paused;motionState()};
@@ -233,11 +328,49 @@ try{
  $('#reset').onclick=()=>orbit.reset();
  const c=$('canvas',model);
  c.addEventListener('webglcontextlost',()=>{
-  if(space.open)space.close();
+  if(space.open)dismiss(space);
   fallback();
  });
- c.addEventListener('webglcontextrestored',()=>$('.hero').classList.remove('fallback'));
-}catch(error){fallback();console.warn('三维视图不可用，已显示静态封面。',error)}
+ c.addEventListener('webglcontextrestored',()=>heroPanel.classList.remove('fallback'));
+ heroPanel.classList.remove('model-pending','fallback');
+ if(window.ResizeObserver&&window.MutationObserver)bindTravel();
+}
+
+// Initialising the fly-through adds scroll height. Only insert it at the top,
+// never underneath an open film or after a visitor has navigated elsewhere.
+function prepareOrbit(){
+ const loader=$('#orbit-loader');
+ let pending=false,started=false;
+ const afterClose=()=>requestAnimationFrame(onTop);
+ function onTop(){
+  if(started||document.hidden||active||scrollY>2)return;
+  started=true;
+  window.removeEventListener('scroll',onTop);
+  document.removeEventListener('visibilitychange',onTop);
+  document.removeEventListener('close',afterClose,true);
+  try{activateModel()}
+  catch(error){
+   fallback();
+   console.warn('三维视图不可用，已显示静态封面。',error);
+  }
+ }
+ function schedule(){
+  if(pending)return;
+  if(typeof window.createOrbit!=='function'){fallback();return}
+  pending=true;
+  window.addEventListener('scroll',onTop,{passive:true});
+  document.addEventListener('visibilitychange',onTop);
+  document.addEventListener('close',afterClose,true);
+  requestAnimationFrame(onTop);
+ }
+ if(typeof window.createOrbit==='function')schedule();
+ else if(!loader||document.readyState==='complete')fallback();
+ else{
+  loader.addEventListener('load',schedule,{once:true});
+  loader.addEventListener('error',fallback,{once:true});
+  window.addEventListener('load',schedule,{once:true});
+ }
+}
 
 // One native scroll range drives the camera, the sunrise and the film cover.
 // At the end the overlaid frame matches the live first tile pixel for pixel.
@@ -250,7 +383,7 @@ function bindTravel(){
  let last=-1,first,enabled=false;
  const filmsPanel=$('#films');
  const docked=.962;
- cover.onclick=()=>first?.closest('button')?.click();
+ cover.onclick=()=>{if(first)first.closest('button').click()};
  function reset(){
   home.classList.remove('travel','arrived','in-flight','merging');
   for(const e of [scene,sky,starfield,intro,dock,sun,cover,img])e.removeAttribute('style');
@@ -279,6 +412,7 @@ function bindTravel(){
   if(!force&&last===p)return;
   last=p;
   const target=$('#grid .frame');
+  if(!target)return;
   if(first!==target){
     first=target;
     img.src=$('img',target).src;
@@ -310,13 +444,13 @@ function bindTravel(){
   const width=rect?w+(rect.width-w)*fit:w,height=rect?h+(rect.height-h)*fit:h;
   cover.style.cssText='pointer-events:'+(p>.70&&p<docked?'auto':'none')+';opacity:'+smooth(.61,.72,p)+';transform:translate3d('+x+'px,'+y+'px,0);width:'+width+'px;height:'+height+'px;border-radius:'+(fit*(w<=580?11:14))+'px';
  };
- reduced.addEventListener('change',()=>{paused=reduced.matches;motionState();check()});
- largeEnough.addEventListener('change',check);
+ onMediaChange(reduced,()=>{paused=reduced.matches;motionState();check()});
+ onMediaChange(largeEnough,check);
  new MutationObserver(check).observe(hero,{attributes:true,attributeFilter:['class']});
  new ResizeObserver(()=>updateTravel(true)).observe(hero);
  new MutationObserver(()=>updateTravel(true)).observe($('#grid'),{childList:true});
  window.addEventListener('pageshow',()=>updateTravel(true));
  check();
 }
-if(orbit)bindTravel();
+prepareOrbit();
 watchScroll();
